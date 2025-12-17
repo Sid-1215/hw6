@@ -66,7 +66,8 @@ std::pair<std::set<std::string>, std::set<std::string> > parseDict(std::string f
 	while(dictfs >> word)
 	{
 		dict.insert(word);
-		for(unsigned int i=word.size()-1;i>=1;i--)
+    // change the for loop condition because it causes it to access invalid memory at times
+		for(unsigned int i = 1; i < word.size(); i++)
 		{
 			prefix.insert(word.substr(0,i));
 		}
@@ -95,5 +96,39 @@ bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>
 								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
 {
 //add your solution here!
+
+  // check the bounds first
+
+  if (r >= board.size() || c >= board.size()) {
+    return false;
+  }
+
+  // add char to word
+  word += board[r][c];
+
+    // check if it is in the dictionary
+  bool isWord = (dict.find(word) != dict.end());
+
+  // check if it can be a prefix 
+  bool validPre = (prefix.find(word) != prefix.end());
+
+  //check if it is not both 
+  if (!isWord && !validPre) {
+    return false;
+  }
+
+  bool longer = false;
+
+
+  if (validPre) {
+    longer = boggleHelper(dict, prefix, board, word, result, r + dr, c + dc, dr, dc);
+  }
+
+  if (isWord && !longer) {
+    result.insert(word);
+  }
+
+  //return true if current word is a prefix
+  return longer || isWord;
 
 }
